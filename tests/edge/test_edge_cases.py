@@ -279,7 +279,6 @@ metadata:
     def test_concurrent_file_access(self, tmp_path):
         """Test handling of concurrent file access scenarios."""
         import threading
-        import time
 
         test_file = tmp_path / "concurrent.md"
         test_file.write_text("# Initial Content")

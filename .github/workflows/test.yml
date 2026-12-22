@@ -37,15 +37,15 @@ jobs:
 
     - name: Run unit tests
       run: |
-        pytest tests/unit/ -v -m unit
+        pytest --no-cov tests/unit/ -v -m unit
 
     - name: Run integration tests
       run: |
-        pytest tests/integration/ -v -m integration
+        pytest --no-cov tests/integration/ -v -m integration
 
     - name: Run edge case tests
       run: |
-        pytest tests/edge/ -v -m edge
+        pytest --no-cov tests/edge/ -v -m edge
 
     - name: Generate coverage report
       run: |

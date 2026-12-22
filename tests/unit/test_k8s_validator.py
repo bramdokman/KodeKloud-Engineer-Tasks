@@ -1,7 +1,6 @@
 """Unit tests for Kubernetes validator."""
 
 import pytest
-from pathlib import Path
 from src.kodekloud_tasks.k8s_validator import KubernetesValidator
 
 

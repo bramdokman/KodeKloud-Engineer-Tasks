@@ -2,9 +2,9 @@
 
 import yaml
 import re
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from pathlib import Path
-from .utils import extract_code_blocks, validate_kubernetes_resource
+from .utils import extract_code_blocks
 
 
 class KubernetesValidator:
@@ -69,7 +69,7 @@ class KubernetesValidator:
         Returns:
             Validation result dictionary
         """
-        result = {
+        result: Dict[str, Any] = {
             "valid": True,
             "errors": [],
             "warnings": [],
@@ -81,20 +81,27 @@ class KubernetesValidator:
             documents = list(yaml.safe_load_all(yaml_content))
 
             for doc in documents:
-                if doc:
-                    resource_result = self._validate_resource(doc)
-                    result["resources"].append(resource_result)
+                if doc is None:
+                    continue
+                if not isinstance(doc, dict):
+                    result["valid"] = False
+                    result["errors"].append("Expected a YAML mapping for a Kubernetes resource")
+                    continue
+                resource_result = self._validate_resource(doc)
+                result["resources"].append(resource_result)
 
-                    if resource_result["errors"]:
-                        result["errors"].extend(resource_result["errors"])
-                        result["valid"] = False
+                if resource_result["errors"]:
+                    result["errors"].extend(resource_result["errors"])
+                    result["valid"] = False
 
-                    if resource_result["warnings"]:
-                        result["warnings"].extend(resource_result["warnings"])
+                if resource_result["warnings"]:
+                    result["warnings"].extend(resource_result["warnings"])
 
         except yaml.YAMLError as e:
             result["valid"] = False
-            result["errors"].append(f"YAML parsing error: {e}")
+            error = f"YAML parsing error: {e}"
+            result["errors"].append(error)
+            result["resources"].append({"kind": None, "name": None, "errors": [error], "warnings": []})
 
         self.validation_results.append(result)
         return result

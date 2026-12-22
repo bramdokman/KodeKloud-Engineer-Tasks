@@ -1,7 +1,6 @@
 """Unit tests for documentation validator."""
 
 import pytest
-from pathlib import Path
 from src.kodekloud_tasks.doc_validator import DocumentationValidator
 
 
@@ -156,7 +155,7 @@ Too many blank lines above
         """Test detection of trailing whitespace."""
         content = """# Task
 
-Content with trailing spaces
+Content with trailing spaces\x20\x20
 """
         filepath = tmp_path / "trailing_space.md"
         filepath.write_text(content)

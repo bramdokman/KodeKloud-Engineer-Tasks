@@ -1,10 +1,8 @@
 """Utility functions for KodeKloud tasks testing."""
 
-import os
 import re
 import yaml
 import json
-import markdown
 from typing import Dict, Any, List, Optional, Union
 from pathlib import Path
 
@@ -109,7 +107,7 @@ def extract_task_metadata(markdown_content: str) -> Dict[str, Any]:
     Returns:
         Dictionary with task metadata
     """
-    metadata = {
+    metadata: Dict[str, Any] = {
         "title": None,
         "difficulty": None,
         "category": None,
@@ -211,12 +209,9 @@ def calculate_similarity(text1: str, text2: str) -> float:
     text1_normalized = normalize_whitespace(text1.lower())
     text2_normalized = normalize_whitespace(text2.lower())
 
-    if not text1_normalized or not text2_normalized:
-        return 0.0
-
     # Simple word-based similarity
-    words1 = set(text1_normalized.split())
-    words2 = set(text2_normalized.split())
+    words1 = set(re.findall(r"\w+", text1_normalized))
+    words2 = set(re.findall(r"\w+", text2_normalized))
 
     if not words1 and not words2:
         return 1.0
