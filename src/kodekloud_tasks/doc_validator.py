@@ -1,7 +1,7 @@
 """Documentation validator for KodeKloud tasks."""
 
 import re
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from pathlib import Path
 from .utils import load_markdown_file, extract_code_blocks, extract_task_metadata
 
@@ -27,7 +27,7 @@ class DocumentationValidator:
         Returns:
             Validation results dictionary
         """
-        result = {
+        result: Dict[str, Any] = {
             "filepath": str(filepath),
             "valid": True,
             "errors": [],
@@ -35,8 +35,13 @@ class DocumentationValidator:
             "metadata": {},
         }
 
+        if Path(filepath).suffix.lower() not in {".md", ".markdown"} or ".." in Path(filepath).parts:
+            raise ValueError("Expected a Markdown path without parent traversal")
+        content = load_markdown_file(filepath)
+        if "\x00" in content:
+            raise ValueError("Binary input is not Markdown")
+
         try:
-            content = load_markdown_file(filepath)
             result["metadata"] = extract_task_metadata(content)
 
             # Check for required sections
@@ -82,7 +87,6 @@ class DocumentationValidator:
 
     def _check_required_sections(self, content: str, result: Dict[str, Any]):
         """Check for required sections in documentation."""
-        required_sections = ["#", "##"]  # Title and at least one section
 
         if not re.search(r'^#\s+\S', content, re.MULTILINE):
             result["errors"].append("Missing main title (# Title)")
@@ -151,7 +155,7 @@ class DocumentationValidator:
     def _check_links(self, content: str, result: Dict[str, Any]):
         """Check for broken or invalid links."""
         # Find all markdown links
-        link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
+        link_pattern = r'\[([^\]]+)\]\(([^\)]*)\)'
         links = re.findall(link_pattern, content)
 
         for text, url in links:

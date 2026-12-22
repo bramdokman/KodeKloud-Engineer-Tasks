@@ -24,9 +24,18 @@ class TaskParser:
         """
         content = load_markdown_file(filepath)
 
+        metadata = extract_task_metadata(content)
+        technologies = self._extract_technologies(content)
+        for directory in reversed(Path(filepath).parent.parts):
+            if directory in {"Kubernetes", "Docker", "Ansible", "Git", "Puppet"}:
+                metadata["category"] = directory
+                if directory not in technologies:
+                    technologies.append(directory)
+                break
+
         task_info = {
             "filepath": str(filepath),
-            "metadata": extract_task_metadata(content),
+            "metadata": metadata,
             "content": {
                 "raw": content,
                 "sections": self._extract_sections(content),
@@ -37,7 +46,7 @@ class TaskParser:
             "requirements": self._extract_requirements(content),
             "solution": self._extract_solution(content),
             "difficulty": self._estimate_difficulty(content),
-            "technologies": self._extract_technologies(content),
+            "technologies": technologies,
         }
 
         self.parsed_tasks.append(task_info)
@@ -67,7 +76,7 @@ class TaskParser:
         """Extract markdown sections from content."""
         sections = {}
         current_section = "intro"
-        current_content = []
+        current_content: List[str] = []
 
         for line in content.split('\n'):
             if line.startswith('## '):
@@ -91,7 +100,7 @@ class TaskParser:
 
     def _extract_all_code_blocks(self, content: str) -> Dict[str, List[str]]:
         """Extract all code blocks categorized by language."""
-        code_blocks = {}
+        code_blocks: Dict[str, List[str]] = {}
 
         # Find all code blocks with language specification
         pattern = r'```(\w+)\n(.*?)```'
@@ -134,7 +143,7 @@ class TaskParser:
 
     def _extract_configurations(self, content: str) -> Dict[str, Any]:
         """Extract configuration examples from the content."""
-        configs = {
+        configs: Dict[str, List[str]] = {
             "kubernetes": [],
             "docker": [],
             "ansible": [],
@@ -271,9 +280,9 @@ class TaskParser:
             return {}
 
         total = len(self.parsed_tasks)
-        categories = {}
+        categories: Dict[str, int] = {}
         difficulties = {"beginner": 0, "intermediate": 0, "advanced": 0}
-        technologies = {}
+        technologies: Dict[str, int] = {}
 
         for task in self.parsed_tasks:
             # Count categories

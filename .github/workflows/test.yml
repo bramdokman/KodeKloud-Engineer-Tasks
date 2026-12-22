@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ['3.8', '3.9', '3.10', '3.11']
@@ -37,24 +37,47 @@ jobs:
 
     - name: Run unit tests
       run: |
-        pytest tests/unit/ -v -m unit
+        pytest --no-cov tests/unit/ -v -m unit
 
     - name: Run integration tests
       run: |
-        pytest tests/integration/ -v -m integration
+        pytest --no-cov tests/integration/ -v -m integration
 
     - name: Run edge case tests
       run: |
-        pytest tests/edge/ -v -m edge
+        pytest --no-cov tests/edge/ -v -m edge
 
     - name: Generate coverage report
       run: |
         pytest tests/ --cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=80
 
+    - name: Save coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-${{ matrix.python-version }}
+        path: coverage.xml
+        if-no-files-found: error
+        retention-days: 1
+
+  upload-coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v5
+      with:
+        pattern: coverage-*
+        path: reports
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v5
       with:
-        file: ./coverage.xml
+        use_oidc: true
+        directory: reports
         flags: unittests
         name: codecov-umbrella
         fail_ci_if_error: true

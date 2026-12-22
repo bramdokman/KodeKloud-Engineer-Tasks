@@ -1,8 +1,6 @@
 """Unit tests for utility functions."""
 
 import pytest
-import tempfile
-from pathlib import Path
 from src.kodekloud_tasks.utils import (
     load_markdown_file,
     extract_code_blocks,

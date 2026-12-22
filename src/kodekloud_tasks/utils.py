@@ -1,11 +1,9 @@
 """Utility functions for KodeKloud tasks testing."""
 
-import os
 import re
 import yaml
 import json
-import markdown
-from typing import Dict, Any, List, Optional, Union
+from typing import Dict, Any, List, Optional, Tuple, Union
 from pathlib import Path
 
 
@@ -51,7 +49,7 @@ def extract_code_blocks(markdown_content: str, language: Optional[str] = None) -
     return [code for _, code in matches]
 
 
-def validate_yaml_syntax(yaml_content: str) -> tuple[bool, Optional[str]]:
+def validate_yaml_syntax(yaml_content: str) -> Tuple[bool, Optional[str]]:
     """Validate YAML syntax.
 
     Args:
@@ -67,7 +65,7 @@ def validate_yaml_syntax(yaml_content: str) -> tuple[bool, Optional[str]]:
         return False, str(e)
 
 
-def validate_json_syntax(json_content: str) -> tuple[bool, Optional[str]]:
+def validate_json_syntax(json_content: str) -> Tuple[bool, Optional[str]]:
     """Validate JSON syntax.
 
     Args:
@@ -109,7 +107,7 @@ def extract_task_metadata(markdown_content: str) -> Dict[str, Any]:
     Returns:
         Dictionary with task metadata
     """
-    metadata = {
+    metadata: Dict[str, Any] = {
         "title": None,
         "difficulty": None,
         "category": None,
@@ -151,7 +149,7 @@ def extract_task_metadata(markdown_content: str) -> Dict[str, Any]:
     return metadata
 
 
-def validate_kubernetes_resource(yaml_content: str) -> tuple[bool, Optional[str]]:
+def validate_kubernetes_resource(yaml_content: str) -> Tuple[bool, Optional[str]]:
     """Validate Kubernetes resource definition.
 
     Args:
@@ -211,12 +209,9 @@ def calculate_similarity(text1: str, text2: str) -> float:
     text1_normalized = normalize_whitespace(text1.lower())
     text2_normalized = normalize_whitespace(text2.lower())
 
-    if not text1_normalized or not text2_normalized:
-        return 0.0
-
     # Simple word-based similarity
-    words1 = set(text1_normalized.split())
-    words2 = set(text2_normalized.split())
+    words1 = set(re.findall(r"\w+", text1_normalized))
+    words2 = set(re.findall(r"\w+", text2_normalized))
 
     if not words1 and not words2:
         return 1.0
