@@ -3,7 +3,7 @@
 import re
 import yaml
 import json
-from typing import Dict, Any, List, Optional, Union
+from typing import Dict, Any, List, Optional, Tuple, Union
 from pathlib import Path
 
 
@@ -49,7 +49,7 @@ def extract_code_blocks(markdown_content: str, language: Optional[str] = None) -
     return [code for _, code in matches]
 
 
-def validate_yaml_syntax(yaml_content: str) -> tuple[bool, Optional[str]]:
+def validate_yaml_syntax(yaml_content: str) -> Tuple[bool, Optional[str]]:
     """Validate YAML syntax.
 
     Args:
@@ -65,7 +65,7 @@ def validate_yaml_syntax(yaml_content: str) -> tuple[bool, Optional[str]]:
         return False, str(e)
 
 
-def validate_json_syntax(json_content: str) -> tuple[bool, Optional[str]]:
+def validate_json_syntax(json_content: str) -> Tuple[bool, Optional[str]]:
     """Validate JSON syntax.
 
     Args:
@@ -149,7 +149,7 @@ def extract_task_metadata(markdown_content: str) -> Dict[str, Any]:
     return metadata
 
 
-def validate_kubernetes_resource(yaml_content: str) -> tuple[bool, Optional[str]]:
+def validate_kubernetes_resource(yaml_content: str) -> Tuple[bool, Optional[str]]:
     """Validate Kubernetes resource definition.
 
     Args:
